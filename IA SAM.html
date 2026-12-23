@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMSON AI</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #0b111e; color: #ffffff; display: flex; justify-content: center; height: 100vh; }
+        .app { width: 100%; max-width: 500px; background-color: #0f172a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        
+        /* En-tête SAMSON AI */
+        header { background-color: #162033; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e293b; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .bot-avatar { width: 42px; height: 42px; background: #2563eb; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .brand-info h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+        .status { font-size: 12px; color: #10b981; display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+        .status::before { content: ""; width: 7px; height: 7px; background: #10b981; border-radius: 50%; display: inline-block; }
+        .img-toggle { background: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .img-toggle.active { background: #38bdf8; color: #0f172a; }
+
+        /* Zone défilante */
+        .main-scroll { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+
+        /* Accueil */
+        .welcome { text-align: center; padding: 10px 0; }
+        .welcome h2 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+        .welcome h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+        .welcome p { color: #94a3b8; font-size: 14px; }
+
+        /* Grille des 4 cartes */
+        .cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .card { background-color: #162033; border: 1px solid #1e293b; border-radius: 14px; padding: 16px; cursor: pointer; transition: 0.2s; }
+        .card:active, .card.selected { border-color: #38bdf8; background-color: #1e293b; }
+        .card-icon { font-size: 26px; margin-bottom: 10px; display: block; }
+        .card h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: #f8fafc; }
+        .card p { font-size: 12px; color: #94a3b8; }
+
+        /* Zone de discussion */
+        .chat-section { background-color: #162033; border-radius: 16px; padding: 14px; border: 1px solid #1e293b; display: flex; flex-direction: column; gap: 10px; }
+        .chat-title { font-size: 13px; font-weight: 700; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
+        .messages { display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
+        .msg.bot { background-color: #1e293b; color: #e2e8f0; align-self: flex-start; width: 100%; }
+        .msg.user { background-color: #2563eb; color: #ffffff; align-self: flex-end; max-width: 85%; }
+
+        /* Calculatrice intégrée */
+        .calc-box { background: #162033; border: 1px solid #38bdf8; border-radius: 16px; padding: 15px; }
+        .calc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: bold; }
+        .calc-close { background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer; }
+        #calc-display { width: 100%; background: #0b111e; border: 1px solid #334155; color: #38bdf8; font-size: 22px; text-align: right; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+        .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .calc-keys button { padding: 12px; font-size: 16px; font-weight: bold; border: none; border-radius: 8px; background: #1e293b; color: white; cursor: pointer; }
+        .calc-keys button.op { background: #2563eb; }
+        .calc-keys button.eq { background: #10b981; }
+
+        /* Zone Image */
+        .img-result { text-align: center; }
+        .img-result img { max-width: 100%; border-radius: 12px; margin-top: 10px; }
+        .dl-btn { display: inline-block; margin-top: 10px; background: #10b981; color: white; padding: 8px 16px; border-radius: 20px; text-decoration: none; font-size: 13px; font-weight: bold; }
+
+        /* Barre d'envoi en bas */
+        .input-bar { background-color: #162033; padding: 10px 14px; display: flex; gap: 10px; border-top: 1px solid #1e293b; }
+        .input-bar input { flex: 1; background: #0b111e; border: 1px solid #334155; color: white; padding: 12px 16px; border-radius: 24px; font-size: 14px; outline: none; }
+        .input-bar button { width: 44px; height: 44px; border-radius: 50%; border: none; background: #2563eb; color: white; font-size: 18px; cursor: pointer; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div class="brand">
+                <div class="bot-avatar">🤖</div>
+                <div class="brand-info">
+                    <h1>SAMSON AI</h1>
+                    <div class="status">Assistant personnel</div>
+                </div>
+            </div>
+            <button id="mode-img-btn" class="img-toggle">🎨 Image</button>
+        </header>
+
+        <div class="main-scroll" id="scroll-area">
+            <div class="welcome">
+                <h2>Bonjour ! 👋</h2>
+                <h3>Je suis SAMSON.</h3>
+                <p>Ton assistant personnel intelligent.</p>
+            </div>
+
+            <div class="cards-grid">
+                <div class="card" onclick="selectDomain('etudes', this)">
+                    <span class="card-icon">📚</span>
+                    <h4>Études</h4>
+                    <p>Apprendre et réviser</p>
+                </div>
+                <div class="card" onclick="selectDomain('prog', this)">
+                    <span class="card-icon">💻</span>
+                    <h4>Programmation</h4>
+                    <p>C++, Python et Ladder</p>
+                </div>
+                <div class="card" onclick="selectDomain('instru', this)">
+                    <span class="card-icon">⚙️</span>
+                    <h4>Instrumentation</h4>
+                    <p>Capteurs et automates</p>
+                </div>
+                <div class="card" onclick="toggleCalc()">
+                    <span class="card-icon">🧮</span>
+                    <h4>Calculs</h4>
+                    <p>Calculatrice</p>
+                </div>
+            </div>
+
+            <!-- Calculatrice cachée par défaut -->
+            <div id="calculator" class="calc-box hidden">
+                <div class="calc-header">
+                    <span>🧮 Calculatrice SAMSON</span>
+                    <button class="calc-close" onclick="toggleCalc()">✕</button>
+                </div>
+                <input type="text" id="calc-display" readonly value="0">
+                <div class="calc-keys">
+                    <button onclick="calcInput('7')">7</button><button onclick="calcInput('8')">8</button><button onclick="calcInput('9')">9</button><button class="op" onclick="calcInput('/')">÷</button>
+                    <button onclick="calcInput('4')">4</button><button onclick="calcInput('5')">5</button><button onclick="calcInput('6')">6</button><button class="op" onclick="calcInput('*')">×</button>
+                    <button onclick="calcInput('1')">1</button><button onclick="calcInput('2')">2</button><button onclick="calcInput('3')">3</button><button class="op" onclick="calcInput('-')">−</button>
+                    <button onclick="calcClear()">C</button><button onclick="calcInput('0')">0</button><button class="eq" onclick="calcEqual()">=</button><button class="op" onclick="calcInput('+')">+</button>
+                </div>
+            </div>
+
+            <div class="chat-section">
+                <div class="chat-title" id="chat-header-title">💬 Discussion avec SAMSON</div>
+                <div class="messages" id="chat-box">
+                    <div class="msg bot">Bonjour ! Je suis SAMSON. Que puis-je faire pour toi ?</div>
+                </div>
+                <div id="img-result" class="img-result hidden"></div>
+            </div>
+        </div>
+
+        <div class="input-bar">
+            <input type="text" id="prompt-input" placeholder="Écris ta demande à SAMSON...">
+            <button id="send-btn">➤</button>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const imgResult = document.getElementById('img-result');
+        const promptInput = document.getElementById('prompt-input');
+        const sendBtn = document.getElementById('send-btn');
+        const modeImgBtn = document.getElementById('mode-img-btn');
+        const chatHeaderTitle = document.getElementById('chat-header-title');
+        const scrollArea = document.getElementById('scroll-area');
+
+        const textServer = "https://" + "text.pollinations.ai/";
+        const imageServer = "https://" + "image.pollinations.ai/prompt/";
+
+        let currentContext = "";
+        let imageMode = false;
+
+        function selectDomain(domain, cardEl) {
+            imageMode = false;
+            modeImgBtn.classList.remove('active');
+            imgResult.classList.add('hidden');
+            chatBox.classList.remove('hidden');
+
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+            cardEl.classList.add('selected');
+
+            if (domain === 'etudes') {
